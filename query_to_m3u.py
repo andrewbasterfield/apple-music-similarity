@@ -5,6 +5,7 @@ Execute a PostgreSQL query and export the results as an M3U playlist.
 
 import argparse
 import sys
+import urllib.parse
 import psycopg2
 
 def export_m3u(conn, query, out_file, prefix=""):
@@ -41,7 +42,7 @@ def export_m3u(conn, query, out_file, prefix=""):
             filepath = row[fp_idx]
             if prefix:
                 # Ensure we don't double slash if prefix ends with / and filepath starts with /
-                filepath = prefix.rstrip('/') + '/' + filepath.lstrip('/')
+                filepath = prefix.rstrip('/') + '/' + urllib.parse.quote(filepath.lstrip('/'))
                 
             artist = row[artist_idx] if artist_idx is not None and row[artist_idx] else "Unknown Artist"
             title = row[title_idx] if title_idx is not None and row[title_idx] else "Unknown Title"
@@ -70,7 +71,7 @@ def main():
     parser.add_argument(
         "--prefix",
         default="",
-        help="Optional prefix to prepend to the file paths (e.g. 'file:///Users/andrew/Music/')"
+        help="Optional prefix to prepend to the file paths (e.g. 'file:///Users/YOUR_USERNAME/Music/')"
     )
     
     args = parser.parse_args()
